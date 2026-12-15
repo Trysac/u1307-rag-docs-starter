@@ -14,9 +14,12 @@ for (const route of routes) {
   });
 }
 
-test("greets the submitted name", async ({ page }) => {
+test("answers a demo question with citations", async ({ page }) => {
   await page.goto("./");
-  await page.getByLabel("Your name").fill("Ada");
-  await page.getByRole("button", { name: "Greet" }).click();
-  await expect(page.getByRole("status")).toHaveText("Hello, Ada!");
+  await page.getByLabel("Your question").fill("How does the chunker split a document?");
+  await page.getByRole("button", { name: "Ask" }).click();
+  const answer = page.getByRole("region", { name: "Answer" });
+  await expect(answer).toBeVisible();
+  await expect(answer).toContainText("Recorded demo answer");
+  await expect(answer).toContainText("chunking-0");
 });
