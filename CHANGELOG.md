@@ -9,4 +9,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added a RAG docs chat starter with chunked ingestion, deterministic keyless embeddings, an optional pgvector store, cited and validated answers, a keyless demo mode and an accuracy eval suite.
 - Initial project structure from the factory web-app template.

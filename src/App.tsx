@@ -1,41 +1,91 @@
 import { type FormEvent, useId, useState } from "react";
-import { greet } from "./greet";
+import { recordedAnswers } from "./demo/recordedAnswers";
+import { getPipeline, type PipelineAnswer } from "./lib/rag";
 
-/**
- * The app shell: one page with a heading, a labelled form and a live result. Replace it with the real app.
- * User input reaches the page only as React text ({message}), which React escapes. The description below is pasted
- * into this source when the repository is scaffolded; the factory rejects descriptions with markup or code
- * characters for that reason (fabrica items.py, WEBAPP_DESCRIPTION_FORBIDDEN).
- */
+const DESCRIPTION =
+  "RAG docs chat starter with pgvector retrieval, cited answers, a keyless " +
+  "demo mode and accuracy evals";
+
+/** The app shell: a question form, suggested demo questions and a cited answer. */
 export function App() {
   const inputId = useId();
-  const [name, setName] = useState("");
-  const [message, setMessage] = useState("");
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState<PipelineAnswer | null>(null);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage(greet(name) ?? "Please enter a name.");
+    const trimmed = question.trim();
+    if (trimmed.length === 0) {
+      setAnswer(null);
+      setError("Please enter a question.");
+      return;
+    }
+    setPending(true);
+    setError("");
+    try {
+      const pipeline = await getPipeline();
+      setAnswer(await pipeline.answer(trimmed));
+    } catch {
+      setAnswer(null);
+      setError("Answering that question failed. Please try again.");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
     <main className="app">
       <h1>rag-docs-starter</h1>
-      <p>RAG docs chat starter with pgvector retrieval, cited answers, a keyless demo mode and accuracy evals</p>
-      <form onSubmit={onSubmit} aria-label="Greeting">
-        <label htmlFor={inputId}>Your name</label>
+      <p>{DESCRIPTION}</p>
+      <form onSubmit={onSubmit} aria-label="Ask a question">
+        <label htmlFor={inputId}>Your question</label>
         <input
           id={inputId}
-          name="name"
+          name="question"
           type="text"
-          autoComplete="name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
         />
-        <button type="submit">Greet</button>
+        <button type="submit" disabled={pending}>
+          {pending ? "Asking..." : "Ask"}
+        </button>
       </form>
-      <p role="status" aria-live="polite">
-        {message}
-      </p>
+      <p>Suggested questions:</p>
+      <ul>
+        {recordedAnswers.map((entry) => (
+          <li key={entry.id}>
+            <button type="button" onClick={() => setQuestion(entry.question)}>
+              {entry.question}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {error ? <p role="alert">{error}</p> : null}
+      {pending ? <p role="status">Looking up the docs corpus...</p> : null}
+      {answer ? (
+        <section aria-label="Answer">
+          <p>
+            {answer.demo
+              ? "Recorded demo answer (no API key needed)."
+              : "Answer built from retrieved chunks."}
+          </p>
+          <p>{answer.text}</p>
+          <h2>Sources</h2>
+          {answer.citations.length > 0 ? (
+            <ol>
+              {answer.citations.map((citation) => (
+                <li key={citation.chunkId}>
+                  <a href={citation.url}>{citation.title}</a> ({citation.chunkId})
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>No citations.</p>
+          )}
+        </section>
+      ) : null}
     </main>
   );
 }
