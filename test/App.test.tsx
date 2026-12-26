@@ -15,7 +15,7 @@ describe("App", () => {
   it("renders the title and description", () => {
     render(<App />);
     expect(screen.getByRole("heading", { level: 1, name: "rag-docs-starter" })).toBeTruthy();
-    expect(screen.getByText(/keyless demo mode and accuracy evals/)).toBeTruthy();
+    expect(screen.getByText(/does not call a language model/)).toBeTruthy();
   });
 
   it("answers a demo question with the recorded answer and citations", async () => {

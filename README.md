@@ -1,16 +1,22 @@
 # rag-docs-starter
 
-RAG docs chat starter with pgvector retrieval, cited answers, a keyless demo mode and accuracy evals.
+RAG docs starter with cited answers, pgvector or in-memory retrieval, a keyless demo and retrieval evals. It quotes the docs; it does not call a language model.
 
-Most RAG starters stop at a demo: no citations, no evaluation and they need paid keys to try. This starter answers from a public-domain docs corpus with citations, runs keyless on precomputed embeddings and recorded answers, and ships evals for accuracy and citation correctness.
+Most RAG starters stop at a demo: no citations, no evaluation and they need paid keys to try. This starter answers from a public-domain docs corpus with citations, runs without a key, and ships evals for retrieval recall and citation correctness.
 
 ## Features
 
 - Ingestion splits a public-domain docs corpus, stores chunks and embeddings; a pgvector store is used when `POSTGRES_URL` is set and an in-memory store otherwise.
 - Answers cite chunk sources, and every citation is validated against the retrieved chunks.
-- Keyless demo mode uses precomputed embeddings and recorded answers, so the static demo works with no API key.
+- Answers are extracts: the best sentence of each retrieved chunk. The suggested questions of the demo have a recorded answer, and the page says so.
 - An eval suite over a fixed question set reports retrieval recall and citation accuracy from recorded fixtures, with a threshold.
 - A static demo page is published to GitHub Pages; Lighthouse scores of at least 90 for performance and accessibility are checked in CI with a local run.
+
+## Limits
+
+- No language model writes the answers. To add one, replace `answerFromChunks` and keep `validateCitations` as the check on what it returns; do it on a server, because this page is static and cannot hold a key.
+- The embeddings are a hashed bag of words of 64 dimensions: they match words, not meaning. For real documents replace `embed` with a model and set `EMBEDDING_DIM` to its size.
+- The evals measure this retrieval over the small bundled corpus. Their figures say nothing about another corpus.
 
 ## Usage
 

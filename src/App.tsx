@@ -3,8 +3,9 @@ import { recordedAnswers } from "./demo/recordedAnswers";
 import { getPipeline, type PipelineAnswer } from "./lib/rag";
 
 const DESCRIPTION =
-  "RAG docs chat starter with pgvector retrieval, cited answers, a keyless " +
-  "demo mode and accuracy evals";
+  "RAG docs starter with cited answers, pgvector or in-memory retrieval, a " +
+  "keyless demo and retrieval evals. It quotes the docs; it does not call a " +
+  "language model";
 
 /** The app shell: a question form, suggested demo questions and a cited answer. */
 export function App() {

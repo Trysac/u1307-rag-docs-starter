@@ -1,6 +1,6 @@
 # @trysac/rag-docs-starter
 
-> RAG docs chat starter with pgvector retrieval, cited answers, a keyless demo mode and accuracy evals Web app built with Vite, React and TypeScript, with a live demo on GitHub Pages. MIT.
+> RAG docs starter with cited answers, pgvector or in-memory retrieval, a keyless demo and retrieval evals. It quotes the docs; it does not call a language model. Web app built with Vite, React and TypeScript, with a live demo on GitHub Pages. MIT.
 
 ## Docs
 
