@@ -12,7 +12,6 @@ How this repository keeps the app and its users safe. The disclosure policy is i
 
 - Runtime dependencies ship to every visitor; `npm audit --omit=dev` fails the gates on a moderate or higher
   advisory. Development dependencies are limited to the toolchain listed in [STACK.md](STACK.md).
-- Dependabot opens weekly updates for npm packages and GitHub Actions.
 - Commit the generated `package-lock.json` so installs are reproducible.
 
 ## Code
